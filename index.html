@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <style>
+        body {
+            background-color: #000;
+            color: white;
+        }
+    </style>
     <meta charset="UTF-8">
     <title>Audio Visualizer</title>
 </head>
@@ -10,7 +16,69 @@
     <canvas id="canvas" width="800" height="300"></canvas>
 
     <script>
-        // javascript goes here later!
-    </script>
+        const file=document.getElementById("file");
+        const audio=document.getElementById("audio");
+        const canvas=document.getElementById("canvas");
+        const ctx=canvas.getContext("2d");
+        
+        file.onchange = () =>{
+            if (!file.files.length) return;
+           
+            audio.src = URL.createObjectURL(file.files[0]);
+        };
+
+        let audioCtx;
+        let analyzer;
+        let data;
+
+        audio.onplay = () => {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+
+                const source = audioCtx.createMediaElementSource(audio);
+                analyzer = audioCtx.createAnalyser();
+
+                source.connect(analyzer);
+                analyzer.connect(audioCtx.destination);
+                
+                analyzer.fftSize = 128;
+
+                data = new Uint8Array(analyzer.frequencyBinCount);
+                
+                draw();
+            }
+           
+            audioCtx.resume();
+        };
+
+       function draw() {
+        analyzer.getByteFrequencyData(data);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const radius = Math.min(centerX, centerY) * 0.45;
+        const angleStep = (Math.PI * 2) / data.length;
+        const barWidth = Math.max(2, (2 * Math.PI * radius) / data.length - 1);
+
+        for (let i = 0; i < data.length; i++) {
+            const barHeight = (data[i] / 255) * (Math.min(centerX, centerY) * 0.45);
+
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            ctx.rotate(i * angleStep);
+
+            ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%)`;
+
+            ctx.fillRect(-barWidth / 2, -radius - barHeight, barWidth, barHeight);
+
+            ctx.restore();
+        }
+
+         requestAnimationFrame(draw);
+       }
+
+</script>
 </body>
 </html>
