@@ -1,0 +1,1 @@
+I made this audio vis with using a guide from the advent event from hack club and after the guide I really wanted it to look cool so i made the bars be rainbow and then i made the background black so it'd be even cooler and i made the shape be circular cause rainbow circles are like rainbooms. 
